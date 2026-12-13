@@ -3,6 +3,6 @@ datanommer.models
 
 This package contains the SQLAlchemy data model for datanommer.
 
-Datanommer is a storage consumer for the Fedora Infrastructure Message Bus
-(fedmsg).  It is comprised of a `fedmsg <http://fedmsg.com>`_ consumer that
-stuffs every message into a sqlalchemy database.
+Datanommer stores messages from
+`Fedora Messaging <https://fedora-messaging.readthedocs.io/en/latest/>`_
+in a PostgreSQL database.
