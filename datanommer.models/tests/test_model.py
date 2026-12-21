@@ -477,6 +477,36 @@ def test_grep_contains(datanommer_models):
     assert r[0].msg == example_message.body
 
 
+def test_grep_headers_jsons(datanommer_models):
+    msg1 = generate_message(headers={"foo": "bar", "num": 1})
+    msg2 = generate_message(headers={"foo": "baz", "num": 2})
+    msg3 = generate_message(headers={"other": "value"})
+    dm.add(msg1)
+    dm.add(msg2)
+    dm.add(msg3)
+    dm.session.flush()
+
+    total, pages, messages = dm.Message.grep(headers_jsons=['$.foo == "bar"', "$.num == 2"])
+    assert total == 2
+    assert pages == 1
+    assert len(messages) == 2
+    assert {m.msg_id for m in messages} == {msg1.id, msg2.id}
+
+
+def test_grep_headers_jsons_and(datanommer_models):
+    msg1 = generate_message(headers={"foo": "bar", "num": 1})
+    msg2 = generate_message(headers={"foo": "bar", "num": 2})
+    dm.add(msg1)
+    dm.add(msg2)
+    dm.session.flush()
+
+    total, pages, messages = dm.Message.grep(headers_jsons_and=['$.foo == "bar"', "$.num == 2"])
+    assert total == 1
+    assert pages == 1
+    assert len(messages) == 1
+    assert messages[0].msg_id == msg2.id
+
+
 def test_grep_rows_per_page(datanommer_models, add_200_messages):
     total, pages, messages = dm.Message.grep()
     assert total == 200
