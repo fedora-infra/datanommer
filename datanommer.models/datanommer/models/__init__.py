@@ -399,6 +399,8 @@ class Message(DeclarativeBase):
         agents=None,
         not_agents=None,
         contains=None,
+        headers_jsons=None,
+        headers_jsons_and=None,
     ):
         """Flexible query interface for messages.
 
@@ -440,6 +442,8 @@ class Message(DeclarativeBase):
         agents = agents or []
         not_agents = not_agents or []
         contains = contains or []
+        headers_jsons = headers_jsons or []
+        headers_jsons_and = headers_jsons_and or []
 
         Message = cls
         query = select(Message)
@@ -472,7 +476,11 @@ class Message(DeclarativeBase):
 
         if agents:
             query = query.where(or_(*(Message.agent_name == agent for agent in agents)))
+        if headers_jsons:
+            query = query.where(or_(*(Message.headers.path_match(p) for p in headers_jsons)))
 
+        if headers_jsons_and:
+            query = query.where(and_(*(Message.headers.path_match(p) for p in headers_jsons_and)))
         if contains:
             query = query.where(or_(*(Message.msg.like(f"%{contain}%") for contain in contains)))
 
